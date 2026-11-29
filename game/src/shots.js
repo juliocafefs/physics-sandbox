@@ -6,7 +6,7 @@ import { STEP, GROUND_Y } from './config.js';
 import { makeBody, circleShape } from './physics.js';
 import {
   loadPreset, loadChallenge, spawnCrate, spawnPlank, spawnBall, spawnBeam, spawnBalloon,
-  ropeBetween, rodBetween, pinAt, spawnWheel, spawnTnt, lightFuse, stepWorld, resetWorld,
+  spawnStar, ropeBetween, rodBetween, pinAt, spawnWheel, spawnTnt, lightFuse, stepWorld, resetWorld,
 } from './world.js';
 
 function run(world, seconds, script) {
@@ -20,14 +20,14 @@ function run(world, seconds, script) {
 /** A yard full of moving builds: rocket car mid-flight, a swinging wrecking ball, balloons. */
 function stageMotion(world, state) {
   loadPreset(world, 'car');
-  // A pyramid with a ball on top, right of the ramp.
+  // A pyramid with a ball on top, far right of the ramp.
   for (let row = 0; row < 3; row += 1) {
     const n = 3 - row;
     for (let i = 0; i < n; i += 1) {
-      spawnCrate(world, 1010 + (i - (n - 1) / 2) * 48, GROUND_Y - 23 - row * 47, 46);
+      spawnCrate(world, 1100 + (i - (n - 1) / 2) * 48, GROUND_Y - 23 - row * 47, 46);
     }
   }
-  spawnBall(world, 1010, GROUND_Y - 190, 20);
+  spawnBall(world, 1100, GROUND_Y - 190, 20);
   // A pendulum wrecking ball over the middle of the yard.
   const pivot = spawnBeam(world, 620, 84, 30, 0);
   const wreck = makeBody({
@@ -43,8 +43,9 @@ function stageMotion(world, state) {
   ropeBetween(world, b1, crate, { x: b1.x, y: b1.y + 26 }, { x: 788, y: GROUND_Y - 40 }, Infinity);
   ropeBetween(world, b2, crate, { x: b2.x, y: b2.y + 26 }, { x: 812, y: GROUND_Y - 40 }, Infinity);
   state.tool = 'drag';
-  run(world, 2.6, (i) => {
-    world.enginesOn = i > 18 && i < 120;
+  // Caught at 1.15 s: the rocket is burning and the car has just launched off the ramp.
+  run(world, 1.15, (i) => {
+    world.enginesOn = i > 18;
   });
   world.enginesOn = false;
 }
@@ -52,33 +53,37 @@ function stageMotion(world, state) {
 /** A wrecking ball just smashed the tower: crates tumbling, dust up, TNT catching. */
 function stageCollapse(world, state) {
   loadPreset(world, 'tower');
-  // Cut the hanging ball loose and hurl it at the tower; a TNT at the foot goes off too.
+  // Cut the hanging ball loose and hurl it at the tower's middle; a TNT at the foot
+  // goes off a moment later, and the frame catches the tower mid-tumble.
   world.joints.length = 0;
   const ball = world.bodies.find((b) => b.kind === 'wreckingball');
-  ball.x = 800;
-  ball.y = 420;
-  ball.vx = 380;
-  ball.vy = -30;
+  ball.x = 770;
+  ball.y = 360;
+  ball.vx = 430;
+  ball.vy = -10;
   const tnt = spawnTnt(world, 952, GROUND_Y - 22);
   state.tool = 'drag';
-  run(world, 1.15, (i) => {
-    if (i === 6) lightFuse(world, tnt);
+  run(world, 1.45, (i) => {
+    if (i === 2) lightFuse(world, tnt);
   });
 }
 
 /** A half-built house with a car inside, the player mid-placement of a roof plank. */
 function stageBuild(world, state) {
   resetWorld(world);
+  // Pillars whose tops meet the roof plank exactly, crates flanking the car, and a star
+  // on the roof — every part spawned at exact-touch height so the house stands calmly.
   spawnBeam(world, 420, GROUND_Y - 70, 150, Math.PI / 2);
   spawnBeam(world, 700, GROUND_Y - 70, 150, Math.PI / 2);
-  spawnPlank(world, 560, GROUND_Y - 148, 340, 0);
-  spawnCrate(world, 480, GROUND_Y - 23, 46);
-  spawnCrate(world, 640, GROUND_Y - 23, 46);
-  spawnCrate(world, 560, GROUND_Y - 69, 46);
-  // The car that lives in the house.
-  const chassis = spawnPlank(world, 560, GROUND_Y - 96, 120, 0);
-  const w1 = spawnWheel(world, 522, GROUND_Y - 66);
-  const w2 = spawnWheel(world, 598, GROUND_Y - 66);
+  spawnPlank(world, 560, GROUND_Y - 154, 340, 0);
+  spawnStar(world, 560, GROUND_Y - 184);
+  spawnCrate(world, 460, GROUND_Y - 23, 46);
+  spawnCrate(world, 660, GROUND_Y - 23, 46);
+  // The car that lives in the house, wheels resting on the ground and the chassis
+  // floating a hair above the wheel tops so no spawn overlap can pop it into a tilt.
+  const chassis = spawnPlank(world, 560, GROUND_Y - 38, 120, 0);
+  const w1 = spawnWheel(world, 522, GROUND_Y - 24);
+  const w2 = spawnWheel(world, 598, GROUND_Y - 24);
   pinAt(world, chassis, w1, w1.x, w1.y, Infinity);
   pinAt(world, chassis, w2, w2.x, w2.y, Infinity);
   const balloon = spawnBalloon(world, 880, 300);

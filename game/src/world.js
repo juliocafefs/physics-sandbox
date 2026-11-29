@@ -173,7 +173,7 @@ export function spawnBalloon(world, x, y) {
 export function spawnThruster(world, x, y, angle = -Math.PI / 2) {
   const body = makeBody({
     shape: boxShape(30, 40), x, y, angle, kind: 'thruster', isThruster: true,
-    thrustPower: 3000, ...partOptions(world, 'metal', { color: '#d95f33' }),
+    thrustPower: 7600, ...partOptions(world, 'metal', { color: '#d95f33' }),
   });
   return addBody(world, body);
 }
@@ -377,16 +377,21 @@ function buildTowerScene(world) {
 }
 
 function buildCarScene(world) {
-  // A ramp, and a little car with a rocket on its back, ready to roll.
-  spawnBeam(world, 210, 470, 460, 0.5);
-  spawnBeam(world, 420, 596, 26, 0);
-  const chassis = spawnPlank(world, 205, 408, 130, 0.5, 'wood');
-  const w1 = spawnWheel(world, 168, 442);
-  const w2 = spawnWheel(world, 244, 418);
+  // A launch ramp rising to the right, and a little rocket car at its foot: fire the
+  // engines and it races up the ramp and launches off the top.
+  spawnBeam(world, 210, 560, 460, -0.42);
+  spawnBeam(world, 420, 606, 260, Math.PI / 2);
+  const chassis = spawnPlank(world, 190, 505, 130, -0.42, 'wood');
+  const w1 = spawnWheel(world, 168, 545);
+  const w2 = spawnWheel(world, 240, 512);
   pinAt(world, chassis, w1, w1.x, w1.y, Infinity);
   pinAt(world, chassis, w2, w2.x, w2.y, Infinity);
-  spawnCrate(world, 196, 372, 38);
-  const rocket = spawnThruster(world, 128, 396, -Math.PI / 2 + 0.5);
+  spawnCrate(world, 178, 472, 38);
+  // The rocket's nose (its thrust direction) points up-ramp, so thrust drives the car
+  // forwards and up: thrust vector (cos(-0.42), sin(-0.42)). It sits low at the rear so
+  // its thrust line passes through the car's centre of mass — a high mount would pitch
+  // the car nose-down in flight.
+  const rocket = spawnThruster(world, 122, 549, Math.PI / 2 - 0.42);
   weldAt(world, chassis, rocket, rocket.x, rocket.y, Infinity);
 }
 

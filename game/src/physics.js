@@ -378,7 +378,13 @@ export function stepPhysics(solver, bodies, joints, dt, gravityY, events) {
       body.vy *= damp;
     }
   }
-  // Broad + narrow phase.
+  // Broad + narrow phase. Bodies joined by a joint never collide with each other: an
+  // axle wheel overlaps its chassis by design, and a contact there would fight the pin
+  // holding it — the classic unsatisfiable pair that pumps a solver full of energy.
+  const jointPairs = new Set();
+  for (const joint of joints) {
+    if (joint.b) jointPairs.add(pairKey(joint.a, joint.b));
+  }
   const contacts = solver.contacts;
   contacts.length = 0;
   const boxes = bodies.map((b) => bodyAabb(b));
@@ -388,6 +394,7 @@ export function stepPhysics(solver, bodies, joints, dt, gravityY, events) {
       const b = bodies[j];
       if (a.invMass === 0 && b.invMass === 0) continue;
       if (a.asleep && b.asleep) continue;
+      if (jointPairs.has(pairKey(a, b))) continue;
       const ba = boxes[i];
       const bb = boxes[j];
       if (ba.maxX < bb.minX || bb.maxX < ba.minX || ba.maxY < bb.minY || bb.maxY < ba.minY) continue;
