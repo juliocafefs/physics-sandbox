@@ -680,5 +680,5 @@ function drawTitle(ctx, state) {
   ctx.fillText('Try the challenges: knock down all 5 stars, drive the farthest, build 4 m high.', VIEW.width / 2, 516);
   ctx.font = `14px ${FONT}`;
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.fillText('Mouse to build and drag · keys 1-9, Q W E R F X Z pick tools · SPACE fires rockets · P pauses', VIEW.width / 2, 566);
+  ctx.fillText('Mouse to build and drag · keys 1-9, Q W E R F X Z pick tools · SPACE fires rockets · G changes gravity · C clears · P pauses', VIEW.width / 2, 566);
 }

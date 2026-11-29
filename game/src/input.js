@@ -330,6 +330,8 @@ export function keyDown(world, state, audio, key, code) {
   const k = key.toUpperCase();
   if (k === 'P') { world.paused = !world.paused; return true; }
   if (k === 'M') { state.muted = audio.toggleMute(); return true; }
+  if (k === 'G') { pressButton('ui:gravity', world, state, audio); return true; }
+  if (k === 'C') { pressButton('ui:clear', world, state, audio); return true; }
   if (k === 'T') {
     state.flipWedge = !state.flipWedge;
     state.ghostAngle += Math.PI / 4;

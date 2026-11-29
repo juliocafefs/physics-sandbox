@@ -318,10 +318,12 @@ export function stepWorld(world, dt) {
     }
   }
   world.joints = world.joints.filter((j) => !j.dead);
-  // Impacts make dust and noise; hard hits on TNT set it off.
+  // Impacts make dust and noise; hard hits on TNT set it off, and the very hardest
+  // ones kick the camera a little so a crash lands with weight.
   for (const ev of events) {
     if (ev.strength > 60000) burstDust(world.particles, ev.x, ev.y, ev.strength, world.rand);
     if (ev.strength > 45000) world.sounds.push({ name: 'thud', strength: ev.strength });
+    if (ev.strength > 2500000) world.shake = Math.min(10, world.shake + 2.5);
     if (ev.strength > 650000) {
       for (const body of world.bodies) {
         if (body.isTnt && !body.dead && !body.boomAt && Math.abs(body.x - ev.x) < 34 && Math.abs(body.y - ev.y) < 34) {
